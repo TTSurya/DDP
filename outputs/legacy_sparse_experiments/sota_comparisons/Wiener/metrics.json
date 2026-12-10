@@ -1,0 +1,9 @@
+{
+  "method": "Wiener deconvolution; validation-tuned balance",
+  "test_psnr": 22.962724612643697,
+  "test_ssim": 0.49874839186668396,
+  "test_patches": 200,
+  "noise_std": 0.0196078431372549,
+  "test_noise_seed": 20000,
+  "balance": 0.03162277660168379
+}

@@ -1,0 +1,8 @@
+{
+  "method": "Project trained model",
+  "test_psnr": 27.002395919797145,
+  "test_ssim": 0.7253475785255432,
+  "test_patches": 200,
+  "noise_std": 0.0196078431372549,
+  "test_noise_seed": 20000
+}

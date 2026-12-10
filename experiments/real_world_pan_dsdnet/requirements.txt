@@ -1,0 +1,2 @@
+brisque==0.2.0
+pypiqe==1.2

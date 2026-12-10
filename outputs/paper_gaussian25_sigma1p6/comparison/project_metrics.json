@@ -1,0 +1,52 @@
+{
+  "operator": "normalized 25x25 Gaussian blur, sigma=1.6, circular; exact same A for all methods",
+  "noise_std": 0.04,
+  "noise_seed": 2028,
+  "images": 6,
+  "crop_protocol": "center 64x64 crop from each of first held-out BSDS500 test images",
+  "image_model": "all stride-8 periodic patches, overlap-averaged",
+  "PnP_FBS_iterations": 10,
+  "gamma": 1.0,
+  "development_test_image_excluded": "100007",
+  "patch_denoiser_contraction_bound": 0.9999999988169953,
+  "mean_PSNR": 22.144170809620434,
+  "mean_SSIM": 0.47012902051210403,
+  "per_image": [
+    {
+      "image": "100039",
+      "PSNR": 28.715440963672044,
+      "SSIM": 0.657566249370575,
+      "relative_iterate_change": 0.003680594265460968
+    },
+    {
+      "image": "100099",
+      "PSNR": 25.361134245751455,
+      "SSIM": 0.5018283128738403,
+      "relative_iterate_change": 0.004525480326265097
+    },
+    {
+      "image": "10081",
+      "PSNR": 23.315290600220656,
+      "SSIM": 0.6207793354988098,
+      "relative_iterate_change": 0.002919876715168357
+    },
+    {
+      "image": "101027",
+      "PSNR": 18.029282396722024,
+      "SSIM": 0.46151599287986755,
+      "relative_iterate_change": 0.012702715583145618
+    },
+    {
+      "image": "101084",
+      "PSNR": 19.631308679964377,
+      "SSIM": 0.23412130773067474,
+      "relative_iterate_change": 0.006011194083839655
+    },
+    {
+      "image": "102062",
+      "PSNR": 17.812567971392063,
+      "SSIM": 0.3449629247188568,
+      "relative_iterate_change": 0.00678214943036437
+    }
+  ]
+}

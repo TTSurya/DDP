@@ -1,0 +1,37 @@
+{
+  "method": "Contractive inverse layer trained end-to-end on y=A x+n",
+  "operator": "normalized 25x25 Gaussian PSF, sigma=1.6, circular boundary",
+  "noise_std": 0.04,
+  "training": {
+    "dataset": "BSD500 train split",
+    "epochs": 50,
+    "samples_per_epoch": 512,
+    "batch_size": 4,
+    "depth": 10,
+    "loss": "reconstruction MSE",
+    "device": "cpu"
+  },
+  "evaluation": {
+    "dataset": "same six held-out BSD500 crops and exact same noise draws as SOTA comparison",
+    "images": 6,
+    "PSNR_dB": 23.27457749781441,
+    "SSIM": 0.5570638825496038,
+    "per_image_PSNR_dB": [
+      29.56299606134515,
+      26.301708447053027,
+      24.935187432550997,
+      19.393568048954144,
+      20.4623793041984,
+      18.991625692784723
+    ],
+    "per_image_SSIM": [
+      0.6718084812164307,
+      0.5870347619056702,
+      0.6615878939628601,
+      0.5305646061897278,
+      0.3810937702655792,
+      0.5102937817573547
+    ]
+  },
+  "elapsed_training_seconds": 3270.3116185000035
+}

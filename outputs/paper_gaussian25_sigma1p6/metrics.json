@@ -1,0 +1,51 @@
+{
+  "model": "30-layer contractive wavelet patch denoiser + stride-8 full-image overlap-average denoiser + PnP-FBS",
+  "operator": "normalized 25x25 Gaussian PSF, sigma=1.6, circular boundary",
+  "noise_std": 0.04,
+  "sigma_max_A": 0.9999998807907104,
+  "sigma_min_A": 2.395052433712408e-05,
+  "gamma": 1.0,
+  "gradient_step_lipschitz_bound": 0.9999999994263724,
+  "training": {
+    "dataset": "BSD500 train split",
+    "method": "random 64x64 clean patches + AWGN; supervised denoising MSE",
+    "epochs": 5,
+    "samples_per_epoch": 1024,
+    "batch_size": 8,
+    "depth": 30,
+    "stride": 8,
+    "threshold_raw_initialization": -0.05
+  },
+  "evaluation": {
+    "dataset": "BSD500 test split",
+    "images": 1,
+    "full_resolution": true,
+    "iterations": 10,
+    "gamma": 1.0,
+    "patches_per_pixel": 64
+  },
+  "patch_denoiser_contraction_bound": 0.9999999988169953,
+  "per_image": [
+    {
+      "image": "100039",
+      "width": 481,
+      "height": 321,
+      "dirty_observation_psnr": 17.28851825071876,
+      "dirty_backprojection_psnr": 17.85624888713031,
+      "restored_psnr": 20.42583101830235,
+      "dirty_observation_ssim": 0.31295672059059143,
+      "dirty_backprojection_ssim": 0.3828832805156708,
+      "restored_ssim": 0.4850865602493286,
+      "final_relative_iterate_change": 0.004058892838656902,
+      "iterations": 10
+    }
+  ],
+  "mean": {
+    "dirty_observation_psnr": 17.28851825071876,
+    "dirty_backprojection_psnr": 17.85624888713031,
+    "restored_psnr": 20.42583101830235,
+    "dirty_observation_ssim": 0.31295672059059143,
+    "dirty_backprojection_ssim": 0.3828832805156708,
+    "restored_ssim": 0.4850865602493286
+  }
+}

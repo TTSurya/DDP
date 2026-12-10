@@ -1,0 +1,14 @@
+{
+  "method": "contractive patch denoiser trained on AWGN-corrupted clean patches",
+  "train_dir": "C:\\Users\\legen\\OneDrive\\Desktop\\DDP\\Contractive-Denoisers\\data\\BSDS500\\BSR\\BSDS500\\data\\images\\train",
+  "noise_std": 0.04,
+  "epochs": 50,
+  "samples_per_epoch": 512,
+  "batch_size": 8,
+  "depth": 30,
+  "learning_rate_initial": 0.0001,
+  "threshold_init": -0.2,
+  "seed": 147,
+  "device": "cpu",
+  "contraction_bound": 0.9999999987470806
+}

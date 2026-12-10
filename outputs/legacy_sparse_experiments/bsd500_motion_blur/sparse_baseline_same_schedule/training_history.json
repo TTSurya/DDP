@@ -1,0 +1,34 @@
+[
+  {
+    "epoch": 1,
+    "train_mse": 0.007818167148798238,
+    "backprojection_psnr": 20.6062549868227,
+    "restored_psnr": 22.073439009001795,
+    "backprojection_ssim": 0.4285413324832916,
+    "restored_ssim": 0.4476703405380249
+  },
+  {
+    "epoch": 2,
+    "train_mse": 0.007998099434189498,
+    "backprojection_psnr": 20.6062549868227,
+    "restored_psnr": 22.132915390497978,
+    "backprojection_ssim": 0.4285413324832916,
+    "restored_ssim": 0.44822177290916443
+  },
+  {
+    "epoch": 3,
+    "train_mse": 0.008470159082207829,
+    "backprojection_psnr": 20.6062549868227,
+    "restored_psnr": 22.137973479936736,
+    "backprojection_ssim": 0.4285413324832916,
+    "restored_ssim": 0.4484987258911133
+  },
+  {
+    "epoch": 4,
+    "train_mse": 0.008205104371882044,
+    "backprojection_psnr": 20.6062549868227,
+    "restored_psnr": 22.14268102854579,
+    "backprojection_ssim": 0.4285413324832916,
+    "restored_ssim": 0.44874897599220276
+  }
+]

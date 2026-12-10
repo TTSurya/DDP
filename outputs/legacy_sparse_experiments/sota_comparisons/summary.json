@@ -1,0 +1,53 @@
+{
+  "protocol": {
+    "dataset": "BSD500 test split; same 200 64x64 patches",
+    "operator": "15x15 seed-0 sparse circular blur used by project",
+    "noise_std": 0.0196078431372549,
+    "test_noise_seed": 20000,
+    "noise_draws_matched": true,
+    "boundary": "circular where supported"
+  },
+  "results_sorted_by_psnr": [
+    {
+      "method": "USRNet (official pretrained)",
+      "PSNR": 32.12617523894249,
+      "SSIM": 0.8817580342292786,
+      "test_patches": 200,
+      "NFE": 8,
+      "notes": "CVPR 2020; known A and noise; exact project A"
+    },
+    {
+      "method": "Project model",
+      "PSNR": 27.002395919797145,
+      "SSIM": 0.7253475785255432,
+      "test_patches": 200,
+      "NFE": null,
+      "notes": "trained on project BSD500 setup"
+    },
+    {
+      "method": "DSDNet+ (official pretrained)",
+      "PSNR": 25.529636708909948,
+      "SSIM": 0.6876431156694889,
+      "test_patches": 200,
+      "NFE": 4,
+      "notes": "TCSVT 2025; exact project A; circular boundary"
+    },
+    {
+      "method": "Wiener (validation-tuned)",
+      "PSNR": 22.962724612643697,
+      "SSIM": 0.49874839186668396,
+      "test_patches": 200,
+      "NFE": null,
+      "notes": "classical deconvolution; balance selected on validation"
+    },
+    {
+      "method": "DiffPIR (official pretrained)",
+      "PSNR": 20.03436865840223,
+      "SSIM": 0.38280858043581245,
+      "test_patches": 200,
+      "NFE": 20,
+      "notes": "NTIRE 2023; FFHQ prior; exact Fourier data operator"
+    }
+  ],
+  "interpretation": "These are matched measurements on this project setup, not published benchmark scores. Pretrained methods use priors trained on different datasets."
+}

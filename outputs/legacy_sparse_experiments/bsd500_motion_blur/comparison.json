@@ -1,0 +1,31 @@
+{
+  "protocol": {
+    "seed": 0,
+    "epochs": 4,
+    "samples_per_epoch": 128,
+    "depth": 10,
+    "batch_size": 4,
+    "noise_std": 0.0196078431372549,
+    "validation_patches": 50,
+    "test_patches": 100,
+    "device": "cpu"
+  },
+  "camera_motion_psf": {
+    "motion_length_pixels": 15.0,
+    "motion_angle_degrees": 25.0,
+    "backprojection_psnr": 23.450924784938348,
+    "restored_psnr": 24.809043416752772,
+    "backprojection_ssim": 0.5777170658111572,
+    "restored_ssim": 0.5941213965415955,
+    "network_lipschitz_upper_bound": 0.9990005497800712
+  },
+  "existing_sparse_blur": {
+    "kernel_size": 15,
+    "sparsity": 0.9,
+    "backprojection_psnr": 22.05081114968305,
+    "restored_psnr": 23.684491976370282,
+    "backprojection_ssim": 0.49860629439353943,
+    "restored_ssim": 0.5186260342597961,
+    "network_lipschitz_upper_bound": 0.9990005431116454
+  }
+}

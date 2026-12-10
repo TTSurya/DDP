@@ -1,0 +1,2 @@
+image,width,height,dirty_observation_psnr,dirty_backprojection_psnr,restored_psnr,dirty_observation_ssim,dirty_backprojection_ssim,restored_ssim,final_relative_iterate_change,iterations
+100039,481,321,17.28851825071876,17.85624888713031,20.42583101830235,0.31295672059059143,0.3828832805156708,0.4850865602493286,0.004058892838656902,10

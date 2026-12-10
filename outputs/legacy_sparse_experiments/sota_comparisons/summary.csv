@@ -1,0 +1,6 @@
+method,PSNR,SSIM,test_patches,NFE,notes
+USRNet (official pretrained),32.12617523894249,0.8817580342292786,200,8,CVPR 2020; known A and noise; exact project A
+Project model,27.002395919797145,0.7253475785255432,200,,trained on project BSD500 setup
+DSDNet+ (official pretrained),25.529636708909948,0.6876431156694889,200,4,TCSVT 2025; exact project A; circular boundary
+Wiener (validation-tuned),22.962724612643697,0.49874839186668396,200,,classical deconvolution; balance selected on validation
+DiffPIR (official pretrained),20.03436865840223,0.38280858043581245,200,20,NTIRE 2023; FFHQ prior; exact Fourier data operator

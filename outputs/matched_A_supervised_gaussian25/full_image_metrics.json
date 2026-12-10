@@ -1,0 +1,100 @@
+{
+  "method": "A-conditioned 10-layer contractive patch inverse model; periodic patch extraction and Tukey overlap-add",
+  "operator": "normalized 25x25 Gaussian PSF, sigma=1.6, circular boundary",
+  "noise_std": 0.04,
+  "checkpoint": "C:\\Users\\legen\\OneDrive\\Desktop\\DDP\\Contractive-Denoisers\\outputs\\matched_A_supervised_gaussian25\\checkpoint.pth",
+  "images": 6,
+  "patch_size": 64,
+  "stride": 16,
+  "patch_batch_size": 4,
+  "patch_aggregation": "Tukey-window overlap-add with periodic wraparound",
+  "mean": {
+    "input_psnr": 18.10429742843824,
+    "input_ssim": 0.3150120625893275,
+    "backprojection_psnr": 18.834446235202012,
+    "backprojection_ssim": 0.4597994436820348,
+    "restored_psnr": 21.741378002919287,
+    "restored_ssim": 0.5547732263803482
+  },
+  "per_image": [
+    {
+      "image": "100039",
+      "height": 321,
+      "width": 481,
+      "input_psnr": 17.289323214528686,
+      "input_ssim": 0.312334269285202,
+      "backprojection_psnr": 17.857034484687514,
+      "backprojection_ssim": 0.3826011121273041,
+      "restored_psnr": 20.498625150843814,
+      "restored_ssim": 0.5420916080474854,
+      "patch_stride": 16,
+      "patch_count": 651
+    },
+    {
+      "image": "100099",
+      "height": 321,
+      "width": 481,
+      "input_psnr": 21.597958154404175,
+      "input_ssim": 0.3672911822795868,
+      "backprojection_psnr": 23.11414087894558,
+      "backprojection_ssim": 0.6854695677757263,
+      "restored_psnr": 26.620725167014854,
+      "restored_ssim": 0.6874234080314636,
+      "patch_stride": 16,
+      "patch_count": 651
+    },
+    {
+      "image": "10081",
+      "height": 321,
+      "width": 481,
+      "input_psnr": 19.55250385159395,
+      "input_ssim": 0.3535125255584717,
+      "backprojection_psnr": 20.60609318213642,
+      "backprojection_ssim": 0.6399243474006653,
+      "restored_psnr": 24.188398060282573,
+      "restored_ssim": 0.6452651023864746,
+      "patch_stride": 16,
+      "patch_count": 651
+    },
+    {
+      "image": "101027",
+      "height": 321,
+      "width": 481,
+      "input_psnr": 16.961051222044283,
+      "input_ssim": 0.3020297586917877,
+      "backprojection_psnr": 17.75502782580186,
+      "backprojection_ssim": 0.43885016441345215,
+      "restored_psnr": 20.275897250882746,
+      "restored_ssim": 0.5367600321769714,
+      "patch_stride": 16,
+      "patch_count": 651
+    },
+    {
+      "image": "101084",
+      "height": 481,
+      "width": 321,
+      "input_psnr": 16.267651089819662,
+      "input_ssim": 0.2644246816635132,
+      "backprojection_psnr": 16.32051579842837,
+      "backprojection_ssim": 0.27577337622642517,
+      "restored_psnr": 19.29531037086997,
+      "restored_ssim": 0.43138882517814636,
+      "patch_stride": 16,
+      "patch_count": 651
+    },
+    {
+      "image": "102062",
+      "height": 321,
+      "width": 481,
+      "input_psnr": 16.95729703823868,
+      "input_ssim": 0.29047995805740356,
+      "backprojection_psnr": 17.35386524121234,
+      "backprojection_ssim": 0.33617809414863586,
+      "restored_psnr": 19.569312017621748,
+      "restored_ssim": 0.48571038246154785,
+      "patch_stride": 16,
+      "patch_count": 651
+    }
+  ],
+  "caveat": "The patch model uses the same local circular A as training. Cropped patches from a full-image blur include context outside each patch; overlap-add reduces edge influence but does not make these patchwise local problems identical to global A."
+}

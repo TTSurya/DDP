@@ -1,0 +1,43 @@
+{
+  "method": "USRNet official pretrained checkpoint",
+  "checkpoint": "official USRNet CVPR 2020 PSNR model",
+  "operator": "normalized 25x25 Gaussian sigma=1.6; exact circular A response",
+  "operator_mapping_max_error": 0.0,
+  "noise_std": 0.04,
+  "iterations": 8,
+  "matched_images": 6,
+  "mean_PSNR": 26.063069947800496,
+  "mean_SSIM": 0.7059470812479655,
+  "per_image": [
+    {
+      "image": "100039",
+      "PSNR": 31.48042578354285,
+      "SSIM": 0.7323851585388184
+    },
+    {
+      "image": "100099",
+      "PSNR": 27.06376647968732,
+      "SSIM": 0.6426567435264587
+    },
+    {
+      "image": "10081",
+      "PSNR": 28.764627666874603,
+      "SSIM": 0.8257957100868225
+    },
+    {
+      "image": "101027",
+      "PSNR": 25.28468918210308,
+      "SSIM": 0.7381033897399902
+    },
+    {
+      "image": "101084",
+      "PSNR": 21.709807077107484,
+      "SSIM": 0.5558674931526184
+    },
+    {
+      "image": "102062",
+      "PSNR": 22.07510349748763,
+      "SSIM": 0.7408739924430847
+    }
+  ]
+}

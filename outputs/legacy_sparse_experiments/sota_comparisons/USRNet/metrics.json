@@ -1,0 +1,10 @@
+{
+  "method": "USRNet official pretrained PSNR checkpoint",
+  "test_psnr": 32.12617523894249,
+  "test_ssim": 0.8817580342292786,
+  "test_patches": 200,
+  "noise_std": 0.0196078431372549,
+  "test_noise_seed": 20000,
+  "NFE": 8,
+  "operator_mapping_error": 0.0
+}

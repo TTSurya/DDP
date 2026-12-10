@@ -1,0 +1,12 @@
+{
+  "method": "DSDNet+ pretrained official PSNR checkpoint",
+  "paper": "Efficient Non-Blind Image Deblurring with Discriminative Shrinkage Deep Networks (TCSVT 2025)",
+  "operator": "project seed-0 circular sparse blur; exact spatial-kernel mapping",
+  "noise_std": 0.0196078431372549,
+  "test_patches": 200,
+  "test_noise_seed": 20000,
+  "boundary": "circular",
+  "max_operator_mapping_error": 2.384185791015625e-07,
+  "test_psnr": 25.529636708909948,
+  "test_ssim": 0.6876431156694889
+}

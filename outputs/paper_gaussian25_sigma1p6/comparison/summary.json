@@ -1,0 +1,62 @@
+{
+  "protocol": {
+    "dataset": "held-out BSD500 test images; first test image 100007 excluded after a discarded initialization check",
+    "patches": "six center 64x64 RGB crops from test images 100039 onward",
+    "operator": "normalized 25x25 Gaussian PSF, sigma=1.6, periodic/circular convolution",
+    "noise_std": 0.04,
+    "noise_seed": 2028,
+    "same_observations_for_all_methods": true,
+    "pretrained_models_retrained": false,
+    "interpretation": "Matched test operator, crops, noise, and noise draws; prior training data/objectives differ. This small comparison is not a published benchmark."
+  },
+  "results_sorted_by_psnr": [
+    {
+      "method": "USRNet official pretrained checkpoint",
+      "PSNR_dB": 26.063069947800496,
+      "SSIM": 0.7059470812479655,
+      "images": 6,
+      "iterations": 8,
+      "operator_mapping_max_error": 0.0,
+      "notes": "official pretrained checkpoint"
+    },
+    {
+      "method": "A-conditioned contractive patch inverse (trained on Ax+n)",
+      "PSNR_dB": 23.27457749781441,
+      "SSIM": 0.5570638825496038,
+      "images": 6,
+      "iterations": 10,
+      "operator_mapping_max_error": 0.0,
+      "notes": "10-layer supervised patch inverse; same six crops and saved observations"
+    },
+    {
+      "method": "Project patch denoiser + PnP-FBS",
+      "PSNR_dB": 22.144170809620434,
+      "SSIM": 0.47012902051210403,
+      "images": 6,
+      "iterations": 10,
+      "operator_mapping_max_error": null,
+      "notes": "10 PnP-FBS iterations"
+    },
+    {
+      "method": "DSDNet+ official pretrained checkpoint",
+      "PSNR_dB": 21.256862045577297,
+      "SSIM": 0.5157980819543203,
+      "images": 6,
+      "iterations": 4,
+      "operator_mapping_max_error": 3.8743019104003906e-07,
+      "notes": "official pretrained checkpoint"
+    },
+    {
+      "method": "Adjoint/backprojection baseline",
+      "PSNR_dB": 19.387121127341768,
+      "SSIM": 0.37746191521485645,
+      "images": 6,
+      "iterations": null,
+      "operator_mapping_max_error": null,
+      "notes": "classical adjoint baseline"
+    }
+  ],
+  "excluded_methods": {
+    "DiffPIR": "The exact-A attempt produced visibly noise-like reconstructions. Its metrics are retained as diagnostics and excluded until this inference output is independently verified."
+  }
+}

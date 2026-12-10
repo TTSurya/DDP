@@ -1,0 +1,21 @@
+{
+  "selection_split": "BSD500 validation",
+  "images": 12,
+  "noise_std": 0.04,
+  "noise_seed": 7123,
+  "candidates": [
+    {
+      "raw_threshold_initialization": -0.1,
+      "mean_validation_psnr": 29.401761377449528
+    },
+    {
+      "raw_threshold_initialization": -0.05,
+      "mean_validation_psnr": 30.502757038177847
+    },
+    {
+      "raw_threshold_initialization": 0.0,
+      "mean_validation_psnr": 29.11831109287451
+    }
+  ],
+  "selected_raw_initialization": -0.05
+}

@@ -1,0 +1,14 @@
+{
+  "method": "DiffPIR official pretrained FFHQ diffusion prior",
+  "paper": "Denoising Diffusion Models for Plug-and-Play Image Restoration (NTIRE 2023)",
+  "operator": "project seed-0 circular sparse blur; exact Fourier data operator",
+  "noise_std": 0.0196078431372549,
+  "test_patches": 200,
+  "test_noise_seed": 20000,
+  "boundary": "circular",
+  "NFE": 20,
+  "diffusion_prior_training_domain": "FFHQ faces",
+  "max_operator_mapping_error": 0.0,
+  "test_psnr": 20.03436865840223,
+  "test_ssim": 0.38280858043581245
+}

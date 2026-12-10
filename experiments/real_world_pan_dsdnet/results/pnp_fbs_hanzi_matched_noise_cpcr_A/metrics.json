@@ -1,0 +1,57 @@
+{
+  "method": "30-layer AWGN contractive patch denoiser + overlapping image denoiser + PnP-FBS",
+  "forward_model": "y=A x+n; A is circular convolution with the normalized Hanzi 33x33 Pan estimated PSF, rotated 180 degrees as in CPCR demo",
+  "input": "C:\\Users\\legen\\OneDrive\\Desktop\\DDP\\Contractive-Denoisers\\experiments\\real_world_pan_dsdnet\\data\\pan_real\\hanzi_blur.jpg",
+  "checkpoint": "C:\\Users\\legen\\OneDrive\\Desktop\\DDP\\Contractive-Denoisers\\experiments\\real_world_pan_dsdnet\\results\\awgn_denoiser_sigma0p5_255\\patch_denoiser.pth",
+  "denoiser_training_noise_std": 0.00196078431372549,
+  "training_checkpoint_history": "C:\\Users\\legen\\OneDrive\\Desktop\\DDP\\Contractive-Denoisers\\experiments\\real_world_pan_dsdnet\\results\\awgn_denoiser_sigma0p5_255\\training_history.json",
+  "device": "cpu",
+  "operator": {
+    "kernel": "hanzi_kernel.jpg",
+    "shape": [
+      33,
+      33
+    ],
+    "boundary": "replicate padding to match CPCR demo",
+    "forward_implementation": "F.pad(mode='replicate') + F.conv2d",
+    "sigma_max_upper_bound": 2.3273103043789956,
+    "sigma_max_squared_upper_bound": 5.416373252868652,
+    "gamma": 0.3323256939589001
+  },
+  "image_denoiser": {
+    "patch_size": 64,
+    "stride": 16,
+    "patches_per_pixel": 16,
+    "aggregation": "uniform overlap average",
+    "contraction_bound": 0.9999999994381605
+  },
+  "iterations": 10,
+  "relative_iterate_change": [
+    0.01879315823316574,
+    0.013303278014063835,
+    0.010194000788033009,
+    0.00829605758190155,
+    0.00704813189804554,
+    0.0061670406721532345,
+    0.005506834015250206,
+    0.004989687353372574,
+    0.0045716771855950356,
+    0.0042260875925421715
+  ],
+  "scores_lower_is_better": {
+    "blurry_input": {
+      "brisque": 38.322274633072055,
+      "piqe": 29.21487220554415
+    },
+    "official_CPCR": {
+      "brisque": 18.884238383580595,
+      "piqe": 32.45910521187251
+    },
+    "ours": {
+      "brisque": 73.31772945498025,
+      "piqe": 62.61035383491683
+    }
+  },
+  "output": "C:\\Users\\legen\\OneDrive\\Desktop\\DDP\\Contractive-Denoisers\\experiments\\real_world_pan_dsdnet\\results\\pnp_fbs_hanzi_matched_noise_cpcr_A\\hanzi_pnp_fbs.png",
+  "limitation": "Hanzi has no clean reference, so PSNR/SSIM cannot be computed. The denoiser is trained on BSD500 synthetic AWGN patches and tested on this real camera-blur image."
+}

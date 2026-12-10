@@ -1,0 +1,6 @@
+method,PSNR_dB,SSIM,images,iterations,operator_mapping_max_error,notes
+USRNet official pretrained checkpoint,26.063069947800496,0.7059470812479655,6,8,0.0,official pretrained checkpoint
+A-conditioned contractive patch inverse (trained on Ax+n),23.27457749781441,0.5570638825496038,6,10,0.0,10-layer supervised patch inverse; same six crops and saved observations
+Project patch denoiser + PnP-FBS,22.144170809620434,0.47012902051210403,6,10,,10 PnP-FBS iterations
+DSDNet+ official pretrained checkpoint,21.256862045577297,0.5157980819543203,6,4,3.8743019104003906e-07,official pretrained checkpoint
+Adjoint/backprojection baseline,19.387121127341768,0.37746191521485645,6,,,classical adjoint baseline

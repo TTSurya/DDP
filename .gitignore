@@ -1,3 +1,20 @@
 data/
 __pycache__/
 .venv/
+venv/
+*.py[cod]
+
+# Test and type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# LaTeX build intermediates; keep the final PDF and source
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# Operating-system files
+.DS_Store
+Thumbs.db
