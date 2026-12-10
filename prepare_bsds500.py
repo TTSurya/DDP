@@ -16,6 +16,16 @@ IMAGE_PREFIX = "BSR/BSDS500/data/images/"
 
 def main():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    image_root = DATASET_DIR / "BSR" / "BSDS500" / "data" / "images"
+    expected_counts = {"train": 200, "val": 100, "test": 200}
+    if image_root.is_dir():
+        existing_counts = {
+            split: len(list((image_root / split).glob("*.jpg")))
+            for split in expected_counts
+        }
+        if existing_counts == expected_counts:
+            print(f"Ready: {image_root}; splits={existing_counts}")
+            return
     if not ARCHIVE.exists():
         print(f"Downloading BSDS500 from {URL}")
         urllib.request.urlretrieve(URL, ARCHIVE)

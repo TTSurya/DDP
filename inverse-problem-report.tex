@@ -139,7 +139,7 @@ Each of the 10 layers performs a data-consistency gradient step, wavelet soft-th
 q_\eta=\max\{|1-\eta\sigma_{\min}^2|,|1-\eta\sigma_{\max}^2|\},\qquad
 \operatorname{Lip}(T_{\eta,A})\leq\frac{q_\eta}{q_\eta+\epsilon}<1.
 \end{equation}
-The run used 512 random patches per epoch, batch size 4, Adam at $10^{-4}$, and 50 epochs. It resumed from a saved six-epoch checkpoint with a fresh optimizer state.
+The run used 512 random patches per epoch, batch size 4, and 50 epochs. It resumed from a saved six-epoch checkpoint with a fresh optimizer state.
 
 \subsection{Full-image reconstruction}
 For whole-image testing, the model processes overlapping $64\times64$ patches on a stride-16 grid. Tukey-window overlap-add combines the estimates. Patch boundaries only approximate a global blur because pixels outside a patch can contribute to its observation.

@@ -61,7 +61,7 @@ metric files are in `outputs/`.
 
 ## Main files
 
-- `professor-presentation-implementation-results.pptx` — concise slides on
+- `implementation_results.pptx` — image-based slides on
   the implementation and results.
 - `inverse-problem-report.pdf` — formal report; the editable source is
   `inverse-problem-report.tex`.
