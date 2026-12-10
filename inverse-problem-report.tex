@@ -1,0 +1,198 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,array,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\emergencystretch=2em
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\title{Contractive Learned Reconstruction for a Known Blur Operator\\\large A matched evaluation on BSD500}
+\author{Project report}
+\date{December 10, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report studies recovery from $y=Ax+n$ with one known Gaussian blur. It compares the paper-style noisy-image patch denoiser used inside PnP-FBS with a second patch reconstructor trained directly on blurred/noisy patches made with that same blur. The second model is compared with released USRNet and DSDNet+ weights on six identical test crops.\end{abstract}
+
+\section{Problem and scope}
+The project studies recovery of an unknown clean image $x$ from a degraded measurement $y$. The assumed observation model is
+\begin{equation}
+  y=Ax+n,
+\end{equation}
+where $A$ is known and linear, and $n$ is additive noise. This is a \emph{non-blind} inverse problem: the blur operator is supplied to the reconstruction method. The principal comparison is a fixed Gaussian circular deblurring task; conclusions should not be generalized to arbitrary operators without additional experiments. Older sparse-kernel work is retained only as a separate legacy experiment and is not mixed into the Gaussian results.
+
+\subsection{Regularizers and estimation theory}
+A regularizer $R(x)$ encodes which images should be preferred when measurements alone do not determine a stable solution. Examples include $\|\nabla x\|_1$ (piecewise smoothness), $\|Wx\|_1$ (sparse wavelet coefficients), and learned image priors. The weight $\lambda$ balances data fit against prior preference; it is a modelling choice, not automatically a physical law.
+
+An estimator is a rule $\widehat{x}(y)$ mapping observations to an image. Least squares (LS), $\arg\min_x\|Ax-y\|^2$, is maximum likelihood for Gaussian noise without a prior, but can be unstable or non-unique for ill-conditioned $A$. Tikhonov/ridge adds $\lambda\|Lx\|^2$ and yields a stable quadratic estimate. Bayesian estimation combines a likelihood and an image prior. The posterior mean minimizes expected squared error (MMSE); the maximum a posteriori (MAP) estimate selects the posterior mode. We use MAP as a useful optimization bridge: it gives a data-fit-plus-regularizer objective and an FBS update. It is deterministic and tractable, but generally differs from the posterior mean and does not quantify uncertainty.
+
+For $n\sim\mathcal{N}(0,\sigma^2 I)$ and prior $p(x)\propto e^{-\lambda R(x)}$,
+\begin{equation}
+ \widehat{x}_{\rm MAP}=\arg\max_x p(x\mid y)=\arg\min_x\left\{\frac{1}{2\sigma^2}\|Ax-y\|_2^2+\lambda R(x)\right\}.
+\end{equation}
+This derivation motivates the project; the current training code does not explicitly optimize this MAP objective.
+
+\subsection{Proximal maps and wavelet shrinkage}
+For proper closed convex $R$, define
+\begin{equation}
+ \operatorname{prox}_{\tau R}(v)=\arg\min_z\left\{R(z)+\frac{1}{2\tau}\|z-v\|_2^2\right\},\quad \tau>0.
+\end{equation}
+It trades closeness to $v$ against lowering the penalty. For $R(z)=\lambda|z|$, subgradient optimality gives soft thresholding; for $R(z)=\frac{\lambda}{2}\|z\|^2$, stationarity gives shrinkage. For an orthogonal wavelet transform $W$ and nonnegative thresholds $\lambda_i$, coordinatewise separability yields
+\begin{align}
+ \operatorname{prox}_{\tau\lambda|\cdot|}(v)&=S_{\tau\lambda}(v),&S_a(v)&=\operatorname{sign}(v)\max(|v|-a,0),\\
+ \operatorname{prox}_{\tau\lambda\|\cdot\|^2/2}(v)&=\frac{v}{1+\tau\lambda},\\
+ \operatorname{prox}_{\tau\sum_i\lambda_i|(W\cdot)_i|}(v)&=W^\top S_{\tau\Lambda}(Wv),&(S_{\tau\Lambda}(u))_i&=\operatorname{sign}(u_i)\max(|u_i|-\tau\lambda_i,0).
+\end{align}
+The last expression is the wavelet formula from the standard orthogonal-wavelet proximal formula. The project uses learned wavelet threshold blocks inspired by it.
+
+\subsection{Forward--backward splitting}
+For $f(x)=\frac12\|Ax-y\|_2^2$, $\nabla f(x)=A^\top(Ax-y)$. FBS alternates a gradient step on the smooth data term with a proximal step on $\lambda R$:
+\begin{equation}
+ z^{k+1}=x^k-\gamma A^\top(Ax^k-y),\qquad x^{k+1}=\operatorname{prox}_{\gamma\lambda R}(z^{k+1}).
+\end{equation}
+For convex $R$ and $0<\gamma<2/\|A\|_2^2$, FBS converges under the usual existence assumptions. Unrolling replaces repeated algorithmic steps by a finite network whose layers can learn different steps and thresholds.
+
+\section{Forward operator and noise}
+The primary experiment uses the deblurring operator specified by the supplied denoisers2 paper: a normalized $25\times25$ Gaussian point-spread function with standard deviation $1.6$ pixels. Its entries are
+\begin{equation}
+ k[i,j]=c\exp\!\left(-\frac{i^2+j^2}{2(1.6)^2}\right),\qquad i,j\in\{-12,\ldots,12\},\quad \sum_{i,j}k[i,j]=1.
+\end{equation}
+The kernel is applied as circular convolution, independently to the three RGB channels. Thus, opposite image borders wrap together. Intensities are represented in $[0,1]$ and the observation is $y=Ax+n$, with independent $n\sim\mathcal N(0,0.04^2I)$. The same fixed kernel and noise draw are used for every method in the matched comparison.
+
+For a periodic image grid, the discrete Fourier transform diagonalizes $A$. If $H(\omega)$ is the Fourier response of the padded kernel, the singular values are $|H(\omega)|$. Normalization gives $|H(\omega)|\leq\sum_{i,j}k[i,j]=1$, while the DC response equals one, so $\sigma_{\max}(A)=1$. The measured minimum singular value depends on the discrete image dimensions and is recorded in the full-image metric JSON (reported here as $2.39505e-05$ for the example image).
+
+\section{Patch denoiser and image denoiser}
+\subsection{Wavelet FBS patch model}
+The patch denoiser follows the FBS construction in the supplied paper. For a fixed noisy patch $z$, initialize $u^{(0)}=0$ and apply $L=30$ blocks:
+\begin{equation}
+ U_\ell(u;z)=W_\ell^\top S_{\Lambda_\ell}\!\left(W_\ell\left[(1-\rho_\ell)u+\rho_\ell z\right]\right),\qquad
+ D_{\mathrm{patch}}(z)=U_L\circ\cdots\circ U_1(0;z).
+\end{equation}
+Wavelet soft thresholding is the proximal map for a weighted $\ell_1$ penalty in an orthogonal wavelet basis.
+
+\subsection{Why the patch map is contractive}
+Let $L_\ell$ bound the change in $u^{(\ell)}$ induced by changing the noisy input $z$. Since $u^{(0)}=0$, $L_0=0$. Nonexpansiveness of the wavelet threshold gives
+\begin{align}
+ \|u^{(\ell)}(z)-u^{(\ell)}(z')\|_2
+ &\le (1-\rho_\ell)\|u^{(\ell-1)}(z)-u^{(\ell-1)}(z')\|_2+\rho_\ell\|z-z'\|_2,\\
+ L_\ell&\le (1-\rho_\ell)L_{\ell-1}+\rho_\ell.
+\end{align}
+Induction yields $L_L\le1-\prod_{\ell=1}^L(1-\rho_\ell)<1$. Therefore the patch denoiser is a strict contraction. For the trained model the saved parameters give the bound $q_{\rm patch}=0.999999998817$.
+
+\subsection{All overlapping patches define the image denoiser}
+Let $P_j$ extract a $64\times64$ patch beginning at location $j$, using periodic indexing, and let $P_j^*$ place a patch back into the image with zeros elsewhere. Following Nair and Chaudhury \cite{nair2024}, the image denoiser averages overlapping patch outputs:
+\begin{equation}
+ D_{\mathrm{image}}(X)=\frac{1}{(k/s)^2}\sum_{j\in J}P_j^*\bigl(D_{\mathrm{patch}}(P_jX)\bigr),\quad k=64,\quad s=8.
+\end{equation}
+The starts $J$ include every stride-8 location of the periodically padded image. Exactly $(64/8)^2=64$ patches cover each pixel. To see that the image map preserves the contraction bound, partition the overlapping starts into $(k/s)^2$ shifted grids of nonoverlapping patches. On each grid, extraction and placement preserve the squared Euclidean norm, so the assembled map has Lipschitz constant at most $q_{\rm patch}$. The full image map is the average of these shifted maps. By the triangle inequality its Lipschitz constant is also at most $q_{\rm patch}<1$. This proves the paper's patch-to-image result. Images are periodically padded to dimensions divisible by 64 before applying the construction.
+
+\section{PnP-FBS restoration}
+For $f(x)=\tfrac12\|Ax-y\|_2^2$, the gradient step is $G_\gamma(x;y)=x-\gamma A^\top(Ax-y)$. Its exact Lipschitz constant is
+\begin{equation}
+ \|I-\gamma A^\top A\|_2=\max_i|1-\gamma\sigma_i(A)^2|.
+\end{equation}
+With $\sigma_{\max}=1$ and $\gamma=1$, every eigenvalue is in $[0,1]$, so $G_1$ is nonexpansive. The image restoration iteration is
+\begin{equation}
+ x^{(t+1)}=T_y(x^{(t)})=D_{\mathrm{image}}\!\left(x^{(t)}-A^\top(Ax^{(t)}-y)\right).
+\end{equation}
+Because $D_{\mathrm{image}}$ has constant at most $q_{\rm patch}<1$ and $G_1$ has constant at most one, $\operatorname{Lip}(T_y)\le q_{\rm patch}<1$ for each fixed $y$ and $A$.
+
+\section{Training and evaluation}
+The paper-style patch denoiser was trained on random $64\times64$ BSD500 crops using fresh AWGN ($\sigma=0.04$), supervised MSE, 30 layers, and five epochs. At test time, stride-8 overlapping patches are averaged into an image denoiser and used in 10 PnP-FBS steps on one held-out image. It scored $20.43$ dB PSNR / $0.4851$ SSIM, versus $17.29$ dB / $0.3130$ for the blurred/noisy input.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{outputs/report_assets/qualitative-triptych.png}
+\caption{Full-resolution held-out BSD500 image: clean reference, blurred/noisy observation, and PnP-FBS reconstruction. PSNR is shown above the degraded and restored images.}
+\end{figure}
+\section{Matched-model comparison}
+Five methods were evaluated on the same six held-out $64\times64$ crops with identical blur and noise draws. USRNet and DSDNet+ use their released pretrained weights. The project patch reconstructor was trained with this same fixed blur.
+
+\begin{table}[ht]
+\centering
+\caption{Mean PSNR and SSIM on the same six test crops. Higher is better.}
+\label{tab:matched-results}
+\begin{tabular}{lrrl}
+\toprule
+Method & PSNR (dB) & SSIM & Inference \\
+\midrule
+USRNet official pretrained checkpoint & 26.06 & 0.7059 & 8 iterations \\
+Fixed-blur patch reconstructor & 23.27 & 0.5571 & 10 layers \\
+Project patch denoiser + PnP-FBS & 22.14 & 0.4701 & 10 steps \\
+DSDNet+ official pretrained checkpoint & 21.26 & 0.5158 & 4 iterations \\
+Adjoint/backprojection reference & 19.39 & 0.3775 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+The fixed-blur patch reconstructor scored above DSDNet+ and below USRNet on these six crops. The pretrained methods retain their original training data, so this is a same-input comparison rather than an equal-training-data benchmark.
+
+\section{Fixed-blur patch reconstruction}
+The model is trained for the blur used at test time. For each clean training patch $x_p$, the code forms
+\begin{equation}
+y_p=A_{64}x_p+n_p,\qquad n_p\sim\mathcal N(0,0.04^2I).
+\end{equation}
+The network receives $(A_{64}^{\top}y_p,y_p)$ and learns to recover $x_p$ with reconstruction MSE. In other words, training examples already contain the same Gaussian blur used by the comparison methods.
+
+Each of the 10 layers performs a data-consistency gradient step, wavelet soft-thresholding, and a normalized convolution. The learned step size obeys $0<\eta<2/\sigma_{\max}^2(A_{64})$. Its contraction scale is based on
+\begin{equation}
+q_\eta=\max\{|1-\eta\sigma_{\min}^2|,|1-\eta\sigma_{\max}^2|\},\qquad
+\operatorname{Lip}(T_{\eta,A})\leq\frac{q_\eta}{q_\eta+\epsilon}<1.
+\end{equation}
+The run used 512 random patches per epoch, batch size 4, Adam at $10^{-4}$, and 50 epochs. It resumed from a saved six-epoch checkpoint with a fresh optimizer state.
+
+\subsection{Full-image reconstruction}
+For whole-image testing, the model processes overlapping $64\times64$ patches on a stride-16 grid. Tukey-window overlap-add combines the estimates. Patch boundaries only approximate a global blur because pixels outside a patch can contribute to its observation.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{outputs/report_assets/full_image_comparison.png}
+\caption{Whole-image reconstruction from stride-16 overlapping patches.}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Mean full-resolution metrics over six BSD500 test images. Higher is better.}
+\begin{tabular}{lrr}
+\toprule
+Method & PSNR (dB) & SSIM \\
+\midrule
+Blurred/noisy input & 18.10 & 0.3150 \\
+Adjoint/backprojection & 18.83 & 0.4598 \\
+Fixed-blur patch reconstructor, stride-16 overlap-add & 21.74 & 0.5548 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The six-image reconstruction improves on the input, but visible patch-grid artifacts remain. These full-image scores use a separate noise draw and are not compared with the six-crop table.
+
+\section{Conclusion}
+The paper-style model learns from clean/noisy image pairs and uses the blur operator during PnP reconstruction. The fixed-blur patch reconstructor learns directly from blurred/noisy patches made with that same operator. On the six-crop comparison, its score is above DSDNet+ and below USRNet.
+
+\begin{thebibliography}{9}
+\bibitem{nair2024}
+P. Nair and K. N. Chaudhury, ``Averaged Deep Denoisers for Image Regularization,'' 2024.
+\href{https://arxiv.org/abs/2207.07321}{arXiv:2207.07321};
+\href{https://doi.org/10.1007/s10851-024-01181-2}{journal DOI}.
+
+\bibitem{shukla2026}
+S. Shukla and P. Nair, ``Provably Contractive and High-Quality Denoisers for Convergent Restoration,'' 2026.
+\href{https://arxiv.org/abs/2603.26168}{arXiv:2603.26168};
+\href{https://github.com/SHUBHI1553/Contractive-Denoisers}{official code}.
+
+\bibitem{usrnet}
+K. Zhang et al., ``Deep Unfolding Network for Image Super-Resolution,'' CVPR 2020.
+\href{https://openaccess.thecvf.com/content_CVPR_2020/html/Zhang_Deep_Unfolding_Network_for_Image_Super-Resolution_CVPR_2020_paper.html}{CVF paper};
+\href{https://github.com/cszn/USRNet}{official code}.
+
+\bibitem{dsdnet}
+P.-H. Kuo et al., ``Efficient Non-Blind Image Deblurring with Discriminative Shrinkage Deep Networks,'' TCSVT 2025.
+\href{https://setsunil.github.io/DSD/}{paper and official project page};
+\href{https://github.com/setsunil/DSDNet}{official code}.
+\end{thebibliography}
+
+\section*{Reproducibility record}
+The implementation scripts, training history, checkpoint, comparison arrays, per-image metrics, visual outputs, and pretrained-model operator checks are saved in the project outputs directory.
+
+
+
+\end{document}
